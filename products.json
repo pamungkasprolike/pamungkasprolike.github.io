@@ -1,4 +1,14 @@
 {
-  "updatedAt": "2026-11-23T05:05:54.411Z",
-  "products": []
+  "updatedAt": "2026-12-07T06:34:13.037Z",
+  "products": [
+    {
+      "no": 1,
+      "name": "GajiSekolah: Template Gaji Guru & Karyawan Sekolah",
+      "shop": "lynk",
+      "url": "https://lynk.id/dirisendiri/7j0rlyke4d8n",
+      "image": "p/1.png",
+      "kind": "digital",
+      "note": "Rp59.000"
+    }
+  ]
 }
