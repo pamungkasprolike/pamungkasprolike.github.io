@@ -30,6 +30,7 @@
   .empty{text-align:center;color:var(--muted);padding:30px 10px}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
   footer a{color:var(--muted)}
+  .mono{width:96px;height:96px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font:800 44px/1 'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,var(--pk1),var(--pk2));box-shadow:0 6px 24px #ff3d7f55}
 </style>
 </head>
 <body>
@@ -39,16 +40,17 @@
     <h1>Pamungkas Pro Like</h1>
     <p class="tag">Rekomendasi produk pilihan yang worth it 🛒</p>
   </header>
-  <input class="search" id="q" type="search" placeholder="🔎 Cari nomor atau nama produk (contoh: 12)" autocomplete="off">
+  <input class="search" id="q" type="search" placeholder="🔎 Cari nama atau nomor produk" autocomplete="off">
   <div id="list"><div class="empty">Memuat produk…</div></div>
-  <p class="note">ℹ️ Link di halaman ini adalah link afiliasi. Kalau kamu membeli lewat link ini, kami bisa dapat komisi kecil tanpa biaya tambahan untukmu. Harga &amp; stok bisa berubah, selalu cek di halaman tokonya.</p>
-  <footer>
+  <p class="note" id="afnote" hidden>📌 Sebagian link di halaman ini adalah link afiliasi. Kalau kamu membeli lewat link itu, kami bisa dapat komisi kecil tanpa biaya tambahan untukmu. Harga &amp; stok bisa berubah, selalu cek di halaman tokonya.</p>
+  <p class="note" id="dgnote" hidden>📩 Produk digital dikirim otomatis ke email setelah pembayaran berhasil. Ada pertanyaan? Hubungi kami lewat tombol di bawah.</p>
+  <footer id="foot">
     <a href="https://www.facebook.com/1570370692824300" target="_blank" rel="noopener">Facebook</a> ·
     Kerja sama: pamungkasgamepick@gmail.com
   </footer>
 </main>
 <script>
-const SHOP = { shopee:['🟠','Shopee'], tokopedia:['🟢','Tokopedia'], tiktok:['⚫','TikTok Shop'], lazada:['🔵','Lazada'], blibli:['🔷','Blibli'], other:['🔗','Toko'] };
+const SHOP = { lynk:['🛒','Lynk.id'], mayar:['🛒','Mayar'], shopee:['🟠','Shopee'], tokopedia:['🟢','Tokopedia'], tiktok:['⚫','TikTok Shop'], lazada:['🔵','Lazada'], blibli:['🔷','Blibli'], other:['🔗','Toko'] };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let items = [];
 function render(){
@@ -58,12 +60,25 @@ function render(){
     const [ico, shop] = SHOP[p.shop] || SHOP.other;
     const safe = /^https:\/\//.test(p.url) ? p.url : '#';
     return `<div class="item" id="no-${p.no}">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<div class="no">${p.no}</div>`}
-      <div class="info"><b>${p.image ? `#${p.no} · ` : ''}${esc(p.name)}</b><small>${ico} ${shop}${p.note ? ' · ' + esc(p.note) : ''}</small></div>
-      <a class="buy" href="${esc(safe)}" target="_blank" rel="noopener sponsored nofollow">Beli</a></div>`;
+      <div class="info"><b>${p.image ? `#${p.no} · ` : ''}${esc(p.name)}</b><small>${p.kind === 'digital' ? '📁 Produk digital · ' + shop : ico + ' ' + shop}${p.note ? ' · ' + esc(p.note) : ''}</small></div>
+      <a class="buy" href="${esc(safe)}" target="_blank" rel="noopener${p.kind === 'digital' ? '' : ' sponsored nofollow'}">Beli</a></div>`;
   }).join('') : `<div class="empty">${items.length ? 'Produk tidak ditemukan. Coba nomor lain.' : 'Produk pertama segera hadir. Follow dulu biar nggak ketinggalan! 👀'}</div>`;
 }
 document.getElementById('q').addEventListener('input', render);
+fetch('site.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(site => {
+  if (!site || !site.name) return;
+  document.title = site.name + ' · Link Produk';
+  document.querySelector('header h1').textContent = site.name;
+  document.querySelector('header .tag').textContent = site.tagline || '';
+  const logo = document.querySelector('header img'); logo.alt = site.name;
+  logo.onerror = () => { logo.replaceWith(Object.assign(document.createElement('div'), { className: 'mono', textContent: site.name.slice(0, 1).toUpperCase() })); };
+  if (site.logo) logo.src = site.logo; else logo.onerror();
+  const a = (href, t) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  document.getElementById('foot').innerHTML = [site.ig && a(site.ig, 'Instagram'), site.wa && a('https://wa.me/' + String(site.wa).replace(/\D/g, ''), 'WhatsApp'), site.email && a('mailto:' + site.email, site.email)].filter(Boolean).join(' · ');
+}).catch(() => {});
 fetch('products.json?t=' + Date.now()).then(r => r.json()).then(d => { items = (d.products || []).sort((a, b) => b.no - a.no); render();
+  document.getElementById('afnote').hidden = !items.some(p => p.kind !== 'digital');
+  document.getElementById('dgnote').hidden = !items.some(p => p.kind === 'digital');
   const h = location.hash.match(/^#(?:no-)?(\d+)$/); if (h) { document.getElementById('q').value = h[1]; render(); } })
   .catch(() => { document.getElementById('list').innerHTML = '<div class="empty">Gagal memuat produk. Coba refresh.</div>'; });
 </script>
