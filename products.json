@@ -1,6 +1,15 @@
 {
-  "updatedAt": "2026-12-07T06:34:13.037Z",
+  "updatedAt": "2026-12-07T06:34:22.658Z",
   "products": [
+    {
+      "no": 2,
+      "name": "SPPSekolah: Template SPP & Tunggakan Siswa",
+      "shop": "lynk",
+      "url": "https://lynk.id/dirisendiri/m349d7g98zk1",
+      "image": "p/2.png",
+      "kind": "digital",
+      "note": "Rp49.000"
+    },
     {
       "no": 1,
       "name": "GajiSekolah: Template Gaji Guru & Karyawan Sekolah",
